@@ -293,12 +293,14 @@
             return start * (1 - t) + finish * t
         end
 
-        function library:draggify(frame)
+        function library:draggify(frame, drag_handle)
             local dragging = false 
             local start_size = frame.Position
             local start 
+            
+            local handle = drag_handle or frame
 
-            frame.InputBegan:Connect(function(input)
+            handle.InputBegan:Connect(function(input)
                 if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                     dragging = true
                     start = input.Position
@@ -306,7 +308,7 @@
                 end
             end)
 
-            frame.InputEnded:Connect(function(input)
+            handle.InputEnded:Connect(function(input)
                 if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                     dragging = false
                 end
@@ -314,22 +316,11 @@
 
             library:connection(uis.InputChanged, function(input, game_event) 
                 if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                    local viewport_x = camera.ViewportSize.X
-                    local viewport_y = camera.ViewportSize.Y
-
                     local current_position = dim2(
                         0,
-                        clamp(
-                            start_size.X.Offset + (input.Position.X - start.X),
-                            0,
-                            viewport_x - frame.Size.X.Offset
-                        ),
+                        start_size.X.Offset + (input.Position.X - start.X),
                         0,
-                        math.clamp(
-                            start_size.Y.Offset + (input.Position.Y - start.Y),
-                            0,
-                            viewport_y - frame.Size.Y.Offset
-                        )
+                        start_size.Y.Offset + (input.Position.Y - start.Y)
                     )
 
                     frame.Position = current_position
@@ -522,7 +513,7 @@
                     Size = cfg.size;
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(255, 255, 255)
-                }); if not is_mobile then library:resizify(a) end; library:draggify(a); if not is_mobile then a.Position = dim2(0, a.AbsolutePosition.X, 0, a.AbsolutePosition.Y) end
+                }); if not is_mobile then library:resizify(a) end; if not is_mobile then a.Position = dim2(0, a.AbsolutePosition.X, 0, a.AbsolutePosition.Y) end
 
                 library:create("UIStroke", {
                     Parent = a;
@@ -605,6 +596,57 @@
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(0, 0, 0)
                 });	library:apply_theme(a, "a", "BackgroundColor3")
+                
+                -- Title bar for dragging
+                local title_bar = library:create("Frame", {
+                    Parent = a;
+                    BackgroundTransparency = 1;
+                    Position = dim2(0, 0, 0, 0);
+                    BorderColor3 = rgb(0, 0, 0);
+                    Size = dim2(1, -17, 0, 28);
+                    BorderSizePixel = 0;
+                    BackgroundColor3 = rgb(255, 255, 255)
+                }); cfg.title_bar = title_bar
+                
+                -- Make only title bar draggable
+                library:draggify(a, title_bar)
+                
+                -- Close/Open button
+                local toggle_button = library:create("TextButton", {
+                    Parent = a;
+                    AnchorPoint = vec2(1, 0);
+                    Position = dim2(1, -1, 0, 1);
+                    Size = dim2(0, 15, 0, 15);
+                    BackgroundColor3 = rgb(255, 0, 0);
+                    BorderColor3 = rgb(0, 0, 0);
+                    BorderSizePixel = 0;
+                    Text = "X";
+                    TextColor3 = rgb(255, 255, 255);
+                    TextSize = 12;
+                    Font = Enum.Font.GothamBold;
+                })
+                
+                local ui_visible = true
+                toggle_button.MouseButton1Click:Connect(function()
+                    ui_visible = not ui_visible
+                    b.Visible = ui_visible
+                    toggle_button.Text = ui_visible and "X" or "O"
+                    toggle_button.BackgroundColor3 = ui_visible and rgb(255, 0, 0) or rgb(0, 255, 0)
+                end)
+                
+                -- Title label at bottom left
+                local title_label = library:create("TextLabel", {
+                    Parent = a;
+                    AnchorPoint = vec2(0, 1);
+                    Position = dim2(0, 5, 1, -5);
+                    Size = dim2(0, 200, 0, 20);
+                    BackgroundTransparency = 1;
+                    Text = cfg.name;
+                    TextColor3 = rgb(255, 255, 255);
+                    TextSize = 12;
+                    TextXAlignment = Enum.TextXAlignment.Left;
+                    Font = Enum.Font.GothamBold;
+                })
                 
                 local tab_holder = library:create("Frame", {
                     Parent = a;
