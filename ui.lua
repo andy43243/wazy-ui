@@ -522,159 +522,90 @@
             })
 
             -- Window
-                local a = library:create("Frame", {
+                local main_window = library:create("Frame", {
                     Parent = library.gui;
-                    BackgroundTransparency = 1;
-                    Position = is_mobile and dim2(0, 10, 0, 50) or dim2(0.5, -cfg.size.X.Offset / 2, 0.5, -cfg.size.Y.Offset / 2);
+                    BackgroundTransparency = 0;
+                    Position = is_mobile and dim2(0, 15, 0, 60) or dim2(0.5, -cfg.size.X.Offset / 2, 0.5, -cfg.size.Y.Offset / 2);
                     BorderColor3 = rgb(0, 0, 0);
                     Size = cfg.size;
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(255, 255, 255)
-                }); if not is_mobile then library:resizify(a) end; if not is_mobile then a.Position = dim2(0, a.AbsolutePosition.X, 0, a.AbsolutePosition.Y) end
+                    BorderSizePixel = 2;
+                    BackgroundColor3 = themes.preset.e
+                }); library:apply_theme(main_window, "e", "BackgroundColor3"); cfg.main_window = main_window; if not is_mobile then library:resizify(main_window) end
 
-                library:create("UIStroke", {
-                    Parent = a;
-                    LineJoinMode = Enum.LineJoinMode.Miter
-                });	library:apply_theme(UIStroke, "a", "Color")
-                
-                local b = library:create("Frame", {
-                    Parent = a;
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 1, 0, 1);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -2, 1, -2);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(56, 56, 56)
-                });	library:apply_theme(b, "b", "BackgroundColor3")
-                
-                library:create("UIStroke", {
-                    Color = rgb(56, 56, 56);
-                    LineJoinMode = Enum.LineJoinMode.Miter;
-                    Parent = b;
-                    Transparency = 0.25
-                });	library:apply_theme(UIStroke, "b", "Color")
-                
-                local c = library:create("Frame", {
-                    Parent = b;
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 1, 0, 1);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -2, 1, -2);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(46, 46, 46)
-                });	library:apply_theme(c, "c", "BackgroundColor3")
-                
-                library:create("UIStroke", {
-                    Color = rgb(46, 46, 46);
-                    LineJoinMode = Enum.LineJoinMode.Miter;
-                    Parent = c;
-                    Transparency = 0.25
-                });	library:apply_theme(UIStroke, "c", "Color")
-                
-                local c = library:create("Frame", {
-                    Parent = c;
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 1, 0, 1);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -2, 1, -2);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(46, 46, 46)
-                });	library:apply_theme(c, "c", "BackgroundColor3")
-                
-                library:create("UIStroke", {
-                    Color = rgb(46, 46, 46);
-                    LineJoinMode = Enum.LineJoinMode.Miter;
-                    Parent = c;
-                    Transparency = 0.25
-                });	library:apply_theme(UIStroke, "c", "Color")
-                
-                local b = library:create("Frame", {
-                    Parent = c;
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 1, 0, 1);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -2, 1, -2);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(46, 46, 46)
-                });	library:apply_theme(b, "c", "BackgroundColor3")
-                
-                library:create("UIStroke", {
-                    Color = rgb(56, 56, 56);
-                    LineJoinMode = Enum.LineJoinMode.Miter;
-                    Parent = b;
-                    Transparency = 0.25
-                });	library:apply_theme(UIStroke, "b", "Color")
-                
-                local a = library:create("Frame", {
-                    Parent = b;
-                    BackgroundTransparency = 0.3499999940395355;
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, 0, 1, 0);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(0, 0, 0)
-                });	library:apply_theme(a, "a", "BackgroundColor3")
+                library:create("UICorner", {
+                    Parent = main_window;
+                    CornerRadius = UDim.new(0, 6)
+                })
                 
                 -- Title bar for dragging (taller for mobile)
                 local title_bar = library:create("Frame", {
-                    Parent = a;
-                    BackgroundTransparency = 1;
+                    Parent = main_window;
+                    BackgroundColor3 = themes.preset.d;
                     Position = dim2(0, 0, 0, 0);
                     BorderColor3 = rgb(0, 0, 0);
-                    Size = is_mobile and dim2(1, 0, 0, 35) or dim2(1, -17, 0, 28);
+                    Size = is_mobile and dim2(1, 0, 0, 40) or dim2(1, 0, 0, 32);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(255, 255, 255)
-                }); cfg.title_bar = title_bar
+                }); library:apply_theme(title_bar, "d", "BackgroundColor3"); cfg.title_bar = title_bar
+                
+                library:create("UICorner", {
+                    Parent = title_bar;
+                    CornerRadius = UDim.new(0, 6)
+                })
                 
                 -- Make only title bar draggable
-                library:draggify(a, title_bar)
+                library:draggify(main_window, title_bar)
                 
-                -- Title label (visible and clear)
-                local title_label = library:create("TextLabel", {
-                    Parent = title_bar;
-                    Position = dim2(0, 8, 0, 0);
-                    Size = dim2(1, -50, 1, 0);
-                    BackgroundTransparency = 1;
-                    Text = cfg.name;
-                    TextColor3 = themes.preset.accent;
-                    TextSize = is_mobile and 16 or 14;
-                    TextXAlignment = Enum.TextXAlignment.Left;
-                    Font = Enum.Font.GothamBold;
-                }); library:apply_theme(title_label, "accent", "TextColor3")
-                
-                -- Toggle button (minimize/maximize)
+                -- Toggle button (minimize/maximize) - styled properly
                 local ui_visible = true
                 local toggle_button = library:create("TextButton", {
                     Parent = library.gui;
                     AnchorPoint = vec2(0, 0);
-                    Position = dim2(0, 10, 0, 100);
-                    Size = is_mobile and dim2(0, 40, 0, 40) or dim2(0, 30, 0, 30);
-                    BackgroundColor3 = themes.preset.accent;
-                    BorderColor3 = rgb(0, 0, 0);
+                    Position = dim2(0, 15, 0, 15);
+                    Size = is_mobile and dim2(0, 55, 0, 55) or dim2(0, 45, 0, 45);
+                    BackgroundColor3 = themes.preset.d;
+                    BorderColor3 = themes.preset.accent;
                     BorderSizePixel = 2;
-                    Text = "W";
-                    TextColor3 = rgb(255, 255, 255);
-                    TextSize = is_mobile and 18 or 14;
+                    Text = "WAZY";
+                    TextColor3 = themes.preset.accent;
+                    TextSize = is_mobile and 14 or 12;
                     Font = Enum.Font.GothamBold;
-                }); library:apply_theme(toggle_button, "accent", "BackgroundColor3"); library:draggify(toggle_button)
+                    AutoButtonColor = false;
+                }); library:apply_theme(toggle_button, "d", "BackgroundColor3"); library:apply_theme(toggle_button, "accent", "BorderColor3"); library:apply_theme(toggle_button, "accent", "TextColor3"); library:draggify(toggle_button)
                 
                 library:create("UICorner", {
                     Parent = toggle_button;
-                    CornerRadius = UDim.new(0, 6)
+                    CornerRadius = UDim.new(0, 8)
                 })
+                
+                library:create("UIStroke", {
+                    Parent = toggle_button;
+                    Color = themes.preset.accent;
+                    Thickness = 1;
+                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                }); library:apply_theme(UIStroke, "accent", "Color")
                 
                 toggle_button.MouseButton1Click:Connect(function()
                     ui_visible = not ui_visible
-                    a.Visible = ui_visible
-                    toggle_button.Text = ui_visible and "W" or "W"
-                    toggle_button.BackgroundTransparency = ui_visible and 0 or 0.3
+                    main_window.Visible = ui_visible
+                    toggle_button.Text = ui_visible and "WAZY" or "OPEN"
+                    toggle_button.BackgroundTransparency = ui_visible and 0 or 0.2
+                end)
+                
+                -- Hover effect for toggle button
+                toggle_button.MouseEnter:Connect(function()
+                    library:tween(toggle_button, {BackgroundColor3 = themes.preset.c})
+                end)
+                
+                toggle_button.MouseLeave:Connect(function()
+                    library:tween(toggle_button, {BackgroundColor3 = themes.preset.d})
                 end)
                 
                 local tab_holder = library:create("Frame", {
-                    Parent = a;
+                    Parent = main_window;
                     BackgroundTransparency = 1;
-                    Position = dim2(0, 17, 0, 0);
+                    Position = is_mobile and dim2(0, 5, 0, 42) or dim2(0, 5, 0, 34);
                     BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -34, 0, 28);
+                    Size = is_mobile and dim2(1, -10, 0, 35) or dim2(1, -10, 0, 28);
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(255, 255, 255)
                 }); cfg.tab_holder = tab_holder
@@ -688,23 +619,20 @@
                     VerticalFlex = Enum.UIFlexAlignment.Fill
                 });
                 
-                local a = library:create("Frame", {
-                    Parent = a;
-                    Position = dim2(0, 17, 0, 31);
+                local content_container = library:create("Frame", {
+                    Parent = main_window;
+                    Position = is_mobile and dim2(0, 5, 0, 80) or dim2(0, 5, 0, 67);
                     BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -34, 1, -46);
+                    Size = is_mobile and dim2(1, -10, 1, -85) or dim2(1, -10, 1, -72);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(0, 0, 0)
-                });	library:apply_theme(a, "a", "BackgroundColor3")
+                    BackgroundColor3 = themes.preset.d;
+                    BackgroundTransparency = 0.3;
+                });	library:apply_theme(content_container, "d", "BackgroundColor3"); cfg.inline = content_container
                 
-                local b = library:create("Frame", {
-                    Parent = a;
-                    Position = dim2(0, 1, 0, 1);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -2, 1, -2);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(46, 46, 46)
-                });	library:apply_theme(b, "c", "BackgroundColor3"); cfg.inline = b
+                library:create("UICorner", {
+                    Parent = content_container;
+                    CornerRadius = UDim.new(0, 4)
+                })
             -- 
 
             -- Keybind list
