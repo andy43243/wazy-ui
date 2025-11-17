@@ -69,7 +69,7 @@
 
 -- Library init
     getgenv().library = {
-        directory = "vaderhaxx",
+        directory = "wazy",
         folders = {
             "/fonts",
             "/configs",
@@ -89,16 +89,32 @@
 
     local themes = {
         preset = {
-            accent = rgb(255, 200, 69),
+            accent = rgb(138, 43, 226),
             text = rgb(255, 255, 255),
             text_outline = rgb(0, 0, 0),
             a = Color3.fromRGB(0, 0, 0),
-            b = Color3.fromRGB(56, 56, 56),
-            c = Color3.fromRGB(46, 46, 46),
-            d = Color3.fromRGB(12, 12, 12),
-            e = Color3.fromRGB(21, 21, 21),
-            f = Color3.fromRGB(84, 84, 84),
-            g = Color3.fromRGB(54, 54, 54),
+            b = Color3.fromRGB(30, 30, 40),
+            c = Color3.fromRGB(25, 25, 35),
+            d = Color3.fromRGB(15, 15, 20),
+            e = Color3.fromRGB(20, 20, 28),
+            f = Color3.fromRGB(70, 70, 90),
+            g = Color3.fromRGB(40, 40, 50),
+        },
+        
+        -- Theme presets
+        themes = {
+            wazy = {
+                accent = rgb(138, 43, 226),
+            },
+            blue = {
+                accent = rgb(0, 170, 255),
+            },
+            red = {
+                accent = rgb(255, 50, 80),
+            },
+            green = {
+                accent = rgb(50, 255, 100),
+            },
         },
 
         utility = {
@@ -295,16 +311,16 @@
 
         function library:draggify(frame, drag_handle)
             local dragging = false 
-            local start_size = frame.Position
-            local start 
+            local start_pos = frame.Position
+            local start_input
             
             local handle = drag_handle or frame
 
             handle.InputBegan:Connect(function(input)
                 if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                     dragging = true
-                    start = input.Position
-                    start_size = frame.Position
+                    start_input = input.Position
+                    start_pos = frame.Position
                 end
             end)
 
@@ -316,14 +332,15 @@
 
             library:connection(uis.InputChanged, function(input, game_event) 
                 if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                    local current_position = dim2(
-                        0,
-                        start_size.X.Offset + (input.Position.X - start.X),
-                        0,
-                        start_size.Y.Offset + (input.Position.Y - start.Y)
+                    local delta = input.Position - start_input
+                    local new_position = dim2(
+                        start_pos.X.Scale,
+                        start_pos.X.Offset + delta.X,
+                        start_pos.Y.Scale,
+                        start_pos.Y.Offset + delta.Y
                     )
 
-                    frame.Position = current_position
+                    frame.Position = new_position
                 end
             end)
         end 
@@ -486,14 +503,14 @@
     -- Library element functions
         function library:window(properties)
             local cfg = {
-                name = properties.name or properties.Name or "sigmaware.hackpaste",
-                size = properties.size or properties.Size or (is_mobile and dim2(0.95, 0, 0, math.min(camera.ViewportSize.Y * 0.85, 600)) or dim2(0, 560, 0, 740)),
+                name = properties.name or properties.Name or "wazy",
+                size = properties.size or properties.Size or (is_mobile and dim2(0, math.min(camera.ViewportSize.X - 30, 450), 0, math.min(camera.ViewportSize.Y - 80, 700)) or dim2(0, 580, 0, 740)),
                 selected_tab 
             }
             
-            -- Auto-scale for mobile
+            -- Auto-scale for mobile with better sizing
             if is_mobile and not properties.size then
-                cfg.size = dim2(0, math.min(camera.ViewportSize.X - 20, 400), 0, math.min(camera.ViewportSize.Y - 100, 550))
+                cfg.size = dim2(0, math.min(camera.ViewportSize.X - 30, 450), 0, math.min(camera.ViewportSize.Y - 80, 700))
             end
 
             library.gui = library:create("ScreenGui", {
@@ -597,13 +614,13 @@
                     BackgroundColor3 = rgb(0, 0, 0)
                 });	library:apply_theme(a, "a", "BackgroundColor3")
                 
-                -- Title bar for dragging
+                -- Title bar for dragging (taller for mobile)
                 local title_bar = library:create("Frame", {
                     Parent = a;
                     BackgroundTransparency = 1;
                     Position = dim2(0, 0, 0, 0);
                     BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -17, 0, 28);
+                    Size = is_mobile and dim2(1, 0, 0, 35) or dim2(1, -17, 0, 28);
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(255, 255, 255)
                 }); cfg.title_bar = title_bar
@@ -611,42 +628,46 @@
                 -- Make only title bar draggable
                 library:draggify(a, title_bar)
                 
-                -- Close/Open button
-                local toggle_button = library:create("TextButton", {
-                    Parent = a;
-                    AnchorPoint = vec2(1, 0);
-                    Position = dim2(1, -1, 0, 1);
-                    Size = dim2(0, 15, 0, 15);
-                    BackgroundColor3 = rgb(255, 0, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    BorderSizePixel = 0;
-                    Text = "X";
-                    TextColor3 = rgb(255, 255, 255);
-                    TextSize = 12;
-                    Font = Enum.Font.GothamBold;
-                })
-                
-                local ui_visible = true
-                toggle_button.MouseButton1Click:Connect(function()
-                    ui_visible = not ui_visible
-                    b.Visible = ui_visible
-                    toggle_button.Text = ui_visible and "X" or "O"
-                    toggle_button.BackgroundColor3 = ui_visible and rgb(255, 0, 0) or rgb(0, 255, 0)
-                end)
-                
-                -- Title label at bottom left
+                -- Title label (visible and clear)
                 local title_label = library:create("TextLabel", {
-                    Parent = a;
-                    AnchorPoint = vec2(0, 1);
-                    Position = dim2(0, 5, 1, -5);
-                    Size = dim2(0, 200, 0, 20);
+                    Parent = title_bar;
+                    Position = dim2(0, 8, 0, 0);
+                    Size = dim2(1, -50, 1, 0);
                     BackgroundTransparency = 1;
                     Text = cfg.name;
-                    TextColor3 = rgb(255, 255, 255);
-                    TextSize = 12;
+                    TextColor3 = themes.preset.accent;
+                    TextSize = is_mobile and 16 or 14;
                     TextXAlignment = Enum.TextXAlignment.Left;
                     Font = Enum.Font.GothamBold;
+                }); library:apply_theme(title_label, "accent", "TextColor3")
+                
+                -- Toggle button (minimize/maximize)
+                local ui_visible = true
+                local toggle_button = library:create("TextButton", {
+                    Parent = library.gui;
+                    AnchorPoint = vec2(0, 0);
+                    Position = dim2(0, 10, 0, 100);
+                    Size = is_mobile and dim2(0, 40, 0, 40) or dim2(0, 30, 0, 30);
+                    BackgroundColor3 = themes.preset.accent;
+                    BorderColor3 = rgb(0, 0, 0);
+                    BorderSizePixel = 2;
+                    Text = "W";
+                    TextColor3 = rgb(255, 255, 255);
+                    TextSize = is_mobile and 18 or 14;
+                    Font = Enum.Font.GothamBold;
+                }); library:apply_theme(toggle_button, "accent", "BackgroundColor3"); library:draggify(toggle_button)
+                
+                library:create("UICorner", {
+                    Parent = toggle_button;
+                    CornerRadius = UDim.new(0, 6)
                 })
+                
+                toggle_button.MouseButton1Click:Connect(function()
+                    ui_visible = not ui_visible
+                    a.Visible = ui_visible
+                    toggle_button.Text = ui_visible and "W" or "W"
+                    toggle_button.BackgroundTransparency = ui_visible and 0 or 0.3
+                end)
                 
                 local tab_holder = library:create("Frame", {
                     Parent = a;
@@ -1318,7 +1339,7 @@
             local cfg = {
                 name = properties.name or properties.Name or "section", 
                 side = properties.side or "left",
-                fill = properties.fill or 0.01,
+                fill = properties.fill or (is_mobile and 0.48 or 0.01),
             }   
 
             -- Instances
